@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAJ GÜNLÜĞÜM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-color: #f9f9f9;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      line-height: 2;
+    }
+    header {
+      background-color: #c0a0eb;
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    section {
+      padding: 30px 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+    h2 {
+      color: #c0a0eb;
+    }
+    .codebox {
+      background-color: #e6f0f8;
+      padding: 10px;
+      border-left: 4px solid #c0a0eb;
+      font-family: monospace;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .gallery img {
+      width: 100%;
+      max-width: 300px;
+      margin: 0px;
+      border-radius: 0px;
+    }
+    footer {
+      background-color: #c0a0eb;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1> STAJ GÜNLÜĞÜM </h1>
+  <p>CAN Bus, UART, RS485, Nextion ve ESP8266 ile geçen yaz stajım</p>
+</header>
+
+<section>
+  <h2> Merhaba!</h2>
+  <p>Ben Melissa, Türk Hava Kurumu Üniversitesi’nde Bilgisayar Mühendisliği öğrencisiyim.
+    2025 yazında Werer Energy'de gömülü sistemler ve haberleşme protokolleri üzerine çalıştım. 
+    Staj sürecim boyunca teknik anlamda birçok yeni kavram ve uygulamayla tanıştım. Başta karmaşık görünen haberleşme protokolleri,
+    modül bağlantıları ve arayüz tasarımı, zamanla hem mantığını kavradığım hem de uygulayarak öğrendiğim becerilere dönüştü.
+    CAN Bus, UART, RS-485 gibi haberleşme protokollerinin yapısını öğrenmek, sadece teorik değil, pratikte de bana çok şey kattı. 
+    Cihazlar arası veri iletişiminin nasıl kurulduğunu, baud rate ayarları gibi teknik konuları doğrudan deneyimledim.<br>
+    Ayrıca Nextion ekranı ile çalışarak
+    Görselliğin ve etkileşimin, teknik projeleri nasıl daha profesyonel hale getirdiğini deneyimledim.<br>
+    ESP8266 ile çalışmak ise Wi-Fi üzerinden veri gönderme, mini web sunucusu kurma ve HTML/CSS kodlarını gömülü sistemle birleştirme gibi konularda, 
+    hem yazılım hem donanım tarafında ufkumu genişletti. Kendi küçük ama işlevsel web arayüzümü tasarlayarak öğrendiklerimi somut bir projeye dönüştürdüm.<br>
+Bu staj bana sadece teknik bilgiler kazandırmadı; aynı zamanda öğrenmeyi, araştırmayı ve uygulamayı sevdirdi. Her modül, her kod satırı, her bağlantı bana yeni bir şey öğretti. 
+Şimdi, geliştirmeye devam edeceğim sağlam bir temelim olduğunu hissediyorum.</p>
+</section>
+<section>
+  <h2>RS485</h2>
+  <p>RS485 protokolü, özellikle endüstriyel otomasyon sistemlerinde, uzun mesafeli ve güvenilir iletişim sağlamak için
+     yaygın olarak kullanılır.RS-485, veri iletiminin nasıl gerçekleşeceğini belirleyen donanım düzeyinde bir protokoldür.
+     RS-485, iki tel üzerinden (A ve B) diferansiyel sinyaller göndererek çalışır. 
+     Yaklaşık 1200 metreye kadar iletişim mesafesi vardır.
+     Aynı hatta 32'ye kadar cihaz bağlanabilir (master/slave mantığında)</p>
+</section>
+
+<section>
+  <h2>CAN Bus</h2>
+  <p>Stajım sırasında öğrendiğim önemli protokollerden biri CAN Bus 
+     (Controller Area Network) oldu. Özellikle otomotiv ve endüstriyel alanlarda sıkça kullanılan bu sistem,
+     mikrodenetleyiciler ve cihazlar arasında güvenli ve hızlı haberleşme sağlar.</p>
+  <h2>Öğrendiklerim</h2>
+ <p>Staj sırasında, Arduino kartları(Mega ve Nano) ile MCP2515 CAN modülü kullanarak cihazlar arası veri aktarımını öğrendim.
+Bu modül sayesinde Arduino’nun CAN Bus haberleşmesi yapabilmesi sağlandı.<br>
+Ayrıca Nextion ekranı ile bu verileri görselleştirerek fiziksel bir şey elde ettim. Kodumda yazığım veriler bir cihazdan alınıp CAN üzerinden iletildi
+ve ekranda okunabilir bir şekilde gösterildi. <br>Çalıştığım CAN kodu örneğini aşağıya bırakıyorum.</p>
+
+  <div class="codebox">
+   #include SPI.h
+   #include mcp2515.h 
+
+struct can_frame canMsg1;
+struct can_frame canMsg2;
+MCP2515 mcp2515(10);
+
+void setup() {
+  canMsg1.can_id  = 0x0F6;
+  canMsg1.can_dlc = 8;
+  canMsg1.data[0] = 0x8E;
+  canMsg1.data[1] = 0x87;
+  canMsg1.data[2] = 0x32;
+  canMsg1.data[3] = 0xFA;
+  canMsg1.data[4] = 0x26;
+  canMsg1.data[5] = 0x8E;
+  canMsg1.data[6] = 0xBE;
+  canMsg1.data[7] = 0x86;
+
+  canMsg2.can_id  = 0x036;
+  canMsg2.can_dlc = 8;
+  canMsg2.data[0] = 0x0E;
+  canMsg2.data[1] = 0x00;
+  canMsg2.data[2] = 0x00;
+  canMsg2.data[3] = 0x08;
+  canMsg2.data[4] = 0x01;
+  canMsg2.data[5] = 0x00;
+  canMsg2.data[6] = 0x00;
+  canMsg2.data[7] = 0xA0;
+  
+  while (!Serial);
+  Serial.begin(115200);
+  
+  mcp2515.reset();
+  mcp2515.setBitrate(CAN_500KBPS);
+  mcp2515.setNormalMode();
+  
+  Serial.println("Write to CAN");
+}
+
+void loop() {
+  mcp2515.sendMessage(&canMsg1);
+  mcp2515.sendMessage(&canMsg2);
+
+  Serial.println("Messages sent");
+  delay(100);
+}
+  </div>
+</section>
+
+<section>
+  <h2>UART</h2>
+  <p>Stajım sırasında sıklıkla kullandığım bir diğer haberleşme protokolü ise UART oldu. UART (Universal Asynchronous Receiver Transmitter),
+   cihazlar arasında seri ve asenkron veri iletişimi sağlayan bir protokoldür.
+  UART’ta veri gönderimi için ayrı bir (clock) gerekmez. Gönderici ve alıcı daha önceden belirlenmiş bir baud rate üzerinden anlaşırlar.
+  İki temel hat kullanır, TX (Transmit) Veri gönderme hattı ve RX (Receive) Veri alma hattı.
+  UART genellikle iki cihaz arasında doğrudan bağlantı için kullanılır. Örneğin bir Arduino ile bir sensör, ya da bir Arduino ile bilgisayar. 
+  Diğer protokollere göre daha az karmaşıktır, bu yüzden hızlı testlerde ve kısa mesafeli iletişimlerde çok kullanışlıdır<br> </p>
+
+    <h2>Öğrendiklerim</h2>
+   <p> -UART haberleşmesinin çalışma mantığı<br>
+-TX/RX pinlerinin doğru bağlantısı<br>
+-Farklı baud rate değerlerinin nasıl ayarlandığı<br>
+-UART ile Nextion arasında veri alışverişi<br></p>
+
+<p>Çalıştığım örnek bir kodu aşağıya yazıyorum.</p>
+  <div class="codebox">
+void setup() {
+  Serial.begin(9600);
+}
+void loop() {
+  if (Serial.available()) {
+    
+    Serial.read(); 
+    Serial.read(); 
+
+    byte thirdByte = Serial.read();
+
+    Serial.print(" ");
+    Serial.println(thirdByte);
+
+    for (int i = 0;i < 5;i++) {
+      Serial.read();
+    }
+  }
+}
+  </div>
+</section>
+
+<section>
+  <h2>Nextion HMI</h2>
+  <p>Stajım boyunca sık kullandığım donanımlardan biri de Nextion ekranıydı. Bu ekranlar, 
+    mikrodenetleyicilerle (örneğin Arduino) birlikte kullanılarak arayüzler oluşturmayı sağlar. 
+    Yani buton, grafik, veri gösterimi gibi işlemleri sade ve görsel bir şekilde sunar.</p>
+  <h2>Stajımda Nextion ile Neler Yaptım?</h2>
+<p>Stajda, özellikle veri görselleştirme ve kullanıcıdan veri alma konusunda Nextion ekranı kullandım.
+Arduino’dan gelen sensör verilerini ekrandaki number veya text objeleri ile gösterdim.<br>
+CAN Bus veya UART üzerinden alınan verileri Nextion ekranında gerçek zamanlı olarak görüntüledim.</p>
+
+  <div class="codebox">
+    #include "Nextion.h"
+Nextion *ND1 = Nextion::GetInstance(Serial2);
+NexPage p0_D1(ND1, 0, "page0");
+NexNumber n0 = NexNumber(ND1, 1, 3, "n0", &p0_D1);
+NexNumber n1 = NexNumber(ND1, 1, 4, "n1", &p0_D1);
+
+void setup() {
+  Serial.begin(115200);      
+  Serial2.begin(9600);     
+}
+
+/*void loop() {
+  byte data[] = {0xAB, 0x45, 0xAA, 0xFC, 0xD3, 0x7A, 0x3F, 0x2A};
+  byte thirdByte = data[3];   
+  byte fourthByte = data[4]; 
+  Serial2.print(thirdByte);
+  Serial2.print(fourthByte);
+  Serial.println("message sent");
+  delay(1000);
+} */
+
+void loop() {
+  byte data[] = {0xAB, 0x45, 0xAA, 0xFC, 0xD3, 0x7A, 0x3F, 0x2A};
+  /*byte fifthByte = data[5];   
+  byte sixthByte = data[6]; */
+
+  n0.setValue(50);
+  n1.setValue(70);
+
+  Serial.println("messages sent");
+  delay(1000);
+}
+  </div>
+</section>
+
+<section>
+  <h2>ESP8266</h2>
+
+<P>Staj sürecimde kullandığım modüllerden biri de ESP8266 idi.
+   ESP8266, içinde Wi-Fi özelliği bulunan bir mikrodenetleyicidir. 
+   Hem Wi-Fi modülü olarak hem de bağımsız bir mikrodenetleyici gibi çalışabilir.
+   Kablosuz ağlara bağlanabilir, veri alıp gönderebilir.<br>
+   <h2>ESP8266 ile Yaptıklarım</h2>
+  Stajımın en keyifli ve öğretici kısımlarından biri ESP8266 kullanarak web arayüzü
+   geliştirmek oldu. ESP8266'yı mini bir web sunucusu gibi kullandım. HTML kodlarını Arduino üzerinden ESP8266'ya yükleyerek,
+    aynı ağda bulunan cihazların tarayıcı üzerinden bu arayüze erişmesini sağladım. 
+    Böylece bilgisayardan, telefondan veya tabletten, ESP üzerinden çalışan siteye bağlanmak mümkün hale geldi.</P>
+  <div class="codebox">
+    #include ESP8266WiFi.h
+
+const char* ssid = "SUPERONLINE***"; //SSID
+const char* password = "****"; //password
+WiFiServer server(80);
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+  Serial.println("connected");
+  Serial.println(WiFi.localIP()); //IP
+
+  server.begin();
+}
+
+void loop() {
+  WiFiClient client = server.available();
+
+  if (client) {
+
+    while (!client.available()) {
+    }
+
+    String request = client.readStringUntil('\r');
+    client.flush(); 
+    client.println("HTTP/1.1 200 OK");
+    client.println("Content-Type: text/html");
+    client.println("Connection: close");
+    client.println(); 
+
+    // html kodum
+    client.println("<!DOCTYPE html>");
+    client.println("<html lang=\"tr\">");
+    client.println("<head>");
+    client.println("<meta charset=\"UTF-8\">");
+    client.println("<title>WERER ENERGY</title>");
+    client.println("<style>");
+    client.println("body { font-family: Rockwell ;background-color: #ffee02;text-align: center;}");
+    client.println("h1 { color: #000000; margin-top: 50px; }");
+    client.println(".container { display: flex; justify-content: center; gap: 20px; }");
+    client.println(".box {border-radius: 0;width: 200px;height: 200px;display: flex;align-items: center;justify-content: center;font-size: 30px;font-weight: bold;background-color: white;}");
+    client.println("</style>");
+    client.println("</head>");
+    client.println("<body>");
+    client.println("<h1>WERER ENERGY</h1>");
+    client.println("<div class=\"container\">");
+    client.println("<div class=\"box\">₺50</div>");
+    client.println("<div class=\"box\">₺70</div>");
+    client.println("<div class=\"box\">₺90</div>");
+    client.println("</div>");
+    client.println("</body>");
+    client.println("</html>");
+
+    client.stop();
+  }
+}
+
+  </div>  
+</section>
+<section class="gallery">
+  <h2>📷 Galeri</h2>
+  <p>Staj sırasında çektiğim birkaç fotoğraf</p>
+  <img src="WhatsApp Görsel 2025-07-11 saat 10.00.32_6791f6d5.jpg" alt="Nextion ekranı" />
+  <img src="IMG_2072.jpeg" alt="CAN Bus Devresi" />
+  <img src="WhatsApp Görsel 2025-08-04 saat 11.41.07_c5553b77.jpg" />
+  <img src="WhatsApp Görsel 2025-08-04 saat 11.41.18_20960043.jpg" />
+  <img src="kkk3.jpg" alt="İnternet Sitesi" />
+</section>
+
+<footer>
+  <p>Hazırlayan: Melissa Seven • 2025 Yaz Stajı 💻</p>
+</footer>
+
+</body>
+</html>
